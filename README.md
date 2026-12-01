@@ -7,6 +7,7 @@ Parent repo for all my [Advent of Code](https://adventofcode.com/) shenanigans.
 - `2023` I decided to learn Go by doing AoC in Go this year.
 - `2024` Ruby again
 - `2025` Typescript via Deno
+- `2026` Python 🐍 (also Ruby again, but in @sinnahsaint's repo)
 
 ## Backfill:
 
@@ -30,7 +31,7 @@ Parent repo for all my [Advent of Code](https://adventofcode.com/) shenanigans.
 - `2018`
 - `2019`
 - `2020`
-- 
+
 
 
 Wish me luck!
