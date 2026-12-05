@@ -1,4 +1,3 @@
-import pytest
 from solutions.day01 import part_a, part_b
 
 EXAMPLE_INPUT = """\
