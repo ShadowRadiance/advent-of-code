@@ -3,8 +3,6 @@ from functools import reduce
 from math import prod
 from operator import itemgetter  # for tuple extraction
 
-prefer_idiomatic = True
-
 
 def parse(data: str):
     return data.splitlines()
