@@ -9,7 +9,7 @@ YEAR = 2026
 # AoC's automation guidelines ask for a User-Agent identifying your repo/contact
 USER_AGENT = "https://github.com/ShadowRadiance (megan)"
 
-SOLUTION_TEMPLATE = '''def parse(data: str):
+SOLUTION_TEMPLATE = """def parse(data: str):
     return data.splitlines()
 
 
@@ -21,7 +21,7 @@ def part_a(data: str):
 def part_b(data: str):
     parsed = parse(data)
     raise NotImplementedError("Part B not implemented yet")
-'''
+"""
 
 TEST_TEMPLATE = '''import pytest
 from solutions.{day_str} import part_a, part_b
@@ -41,16 +41,16 @@ def test_part_b():
 
 
 def load_session_cookie() -> str | None:
-    if token := os.environ.get("AOC_SESSION"):
+    if token := os.environ.get("AOC_COOKIE"):
         return token.strip()
 
     env_path = Path(".env")
     if env_path.exists():
         for line in env_path.read_text().splitlines():
             line = line.strip()
-            if line.startswith("AOC_SESSION="):
-              val = line.split("=", 1)[1].split("#", 1)[0]
-              return val.strip().strip('"').strip("'")
+            if line.startswith("AOC_COOKIE="):
+                val = line.split("=", 1)[1].split("#", 1)[0]
+                return val.strip().strip('"').strip("'")
     return None
 
 
@@ -61,7 +61,7 @@ def download_input(day: int, dest: Path) -> None:
 
     session = load_session_cookie()
     if not session:
-        print("  [warn] No AOC_SESSION found in .env or environment; skipping download.")
+        print("  [warn] No AOC_COOKIE found in .env or environment; skipping download.")
         return
 
     url = f"https://adventofcode.com/{YEAR}/day/{day}/input"
@@ -79,7 +79,9 @@ def download_input(day: int, dest: Path) -> None:
             dest.write_text(content)
             print(f"  [ok]   Downloaded {dest}")
     except urllib.error.HTTPError as e:
-        print(f"  [err]  HTTP {e.code} downloading input (is your AOC_SESSION valid / puzzle unlocked?)")
+        print(
+            f"  [err]  HTTP {e.code} downloading input (is your AOC_COOKIE valid / puzzle unlocked?)"
+        )
     except urllib.error.URLError as e:
         print(f"  [err]  Network error downloading input: {e.reason}")
 
@@ -89,9 +91,10 @@ def scaffold_day(day: int) -> None:
     if pyproject.exists():
         text = pyproject.read_text()
         if "[tool.pytest.ini_options]" not in text:
-            pyproject.write_text(text.rstrip() + '\n\n[tool.pytest.ini_options]\npythonpath = ["."]\n')
+            pyproject.write_text(
+                text.rstrip() + '\n\n[tool.pytest.ini_options]\npythonpath = ["."]\n'
+            )
             print("  [ok]   Added pytest pythonpath to pyproject.toml")
-
 
     day_str = f"day{day:02d}"
     print(f"Scaffolding {day_str}...")
@@ -126,7 +129,9 @@ def scaffold_day(day: int) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Scaffold an Advent of Code day and download input.")
+    parser = argparse.ArgumentParser(
+        description="Scaffold an Advent of Code day and download input."
+    )
     parser.add_argument(
         "day",
         type=int,
