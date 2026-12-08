@@ -1,4 +1,9 @@
 class Vec2DInt:
+    # By default, every Python object allocates a dynamic dict to store its attributes.
+    # Adding __slots__ eliminates the per-object dictionary overhead, cutting memory
+    # usage and object creation time roughly in half.
+    __slots__ = ("x", "y")
+
     def __init__(self, x: int, y: int):
         self.x = x
         self.y = y

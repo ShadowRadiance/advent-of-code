@@ -6,6 +6,10 @@ from lib.vec_2d import Vec2DInt
 
 V = Vec2DInt
 
+ROT_TR = V(-1, 1)
+ROT_BR = V(-2, 0)
+ROT_BL = V(-1, -1)
+
 
 class Rect(NamedTuple):
     tl: V
@@ -37,11 +41,13 @@ def print_grid(grid: Grid[str]):
 
 
 def is_tree(grid: Grid[str], loc: V) -> bool:
-    if not grid.in_bounds(loc):
-        debug("      grid[{loc}] out of bounds")
-        return False  # isn't even IN the grid, cannot be a tree
-    debug(f"      grid[{loc}] == '{grid[loc]}'")
-    return grid[loc] == "#"
+    try:
+        val = grid[loc]
+        # debug(f"      grid[{loc}] == '{val}'")
+        return val == "#"
+    except IndexError:
+        # debug(f"      grid[{loc}] out of bounds")
+        return False
 
 
 def is_square(grid: Grid[str], loc: V, dist: int):
@@ -106,41 +112,51 @@ def is_rotated_square(grid: Grid[str], loc: V, dist: int, rotation: int):
     return all(is_tree(grid, l) for l in [rect.tr, rect.bl, rect.br])
 
 
-def count_rotated_squares_at(grid: Grid[str], loc: V):
-    debug(f"--------------------counting ROTATED squares at {loc}--------------------")
+def count_rotated_squares_at(grid: Grid[str], loc: V) -> int:
+    # debug(f"--------------------counting ROTATED squares at {loc}--------------------")
     if not is_tree(grid, loc):
-        debug(">> ROOT IS NOT A TREE! <<")
+        # debug(">> ROOT IS NOT A TREE! <<")
         return 0
 
-    # with rotated squares, the largest possible side (manhattan) length
-    # is the smaller of grid-width and grid-height, but doesn't matter where
-    # the TL is
-
-    # .x..
-    # ...x
-    # x...
-    # ..x.
-
-    max_vert = grid.height - 1
-    max_horz = grid.width - 1
-    max_dist = min(max_vert, max_horz)
-
-    debug(">> ROOT IS A TREE <<")
-    debug(f" max_vert={max_vert}, max_horz={max_horz}, max_square={max_dist}")
-
+    # br.y is always loc.y + dist, so dist cannot exceed remaining rows below loc
+    max_dist = grid.height - loc.y - 1
     count = 0
-    debug(" checking for ROTATED squares")
+
     for dist in range(1, max_dist + 1):
-        debug(f"  at dist={dist}")
-        if dist == 1:
-            debug(f"   dist is {dist} - just check base")
-            if is_rotated_square(grid, loc, dist, 0):
+        # Clamp rotation so bl.x >= 0 and tr.x < grid.width
+        min_rot = max(0, loc.x + dist - grid.width + 1)
+        max_rot = min(dist - 1, loc.x)
+
+        if min_rot > max_rot:
+            continue
+
+        # Start at min_rot instead of 0
+        rect = Rect(
+            tl=loc,
+            tr=V(loc.x + dist - min_rot, loc.y + min_rot),
+            bl=V(loc.x - min_rot, loc.y + dist - min_rot),
+            br=V(loc.x + dist - 2 * min_rot, loc.y + dist),
+        )
+
+        for _rotation in range(min_rot, max_rot + 1):
+            # debug(f"    ROTATION     = {rotation}")
+            # debug(f"    ROTATED RECT = {rect}")
+
+            # Short-circuit check: check each corner one by one without building a list
+            if (
+                is_tree(grid, rect.br)
+                and is_tree(grid, rect.tr)
+                and is_tree(grid, rect.bl)
+            ):
                 count += 1
-        else:
-            debug(f"   dist is {dist} - check (0..{dist - 1}) rotations")
-            for rotation in range(dist):
-                if is_rotated_square(grid, loc, dist, rotation):
-                    count += 1
+
+            # Step the corners by 1 rotation for the next iteration
+            rect = Rect(
+                tl=rect.tl,
+                tr=rect.tr + ROT_TR,
+                bl=rect.bl + ROT_BL,
+                br=rect.br + ROT_BR,
+            )
 
     return count
 
