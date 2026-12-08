@@ -172,3 +172,56 @@ def part_b(data: str):
             total_squares += count_rotated_squares_at(grid, V(x, y))
 
     return total_squares
+
+
+# MAYBE FASTER?
+# Find all the trees, remember the xy coords
+# Make list of all pairs A->B
+# Treat as directed side of square (ABCD clockwise)
+#
+#   A·B                    or    A···
+#                                   B
+#   C D
+#                               D
+#                                  C
+#
+# A->B is the vector (0,2)      A->B is the vector (3,1)
+#
+# Rotate the vector clockwise 90° to get B->C (is C a tree?)
+# Rotate the vector clockwise 90° again to get C->D (is D a tree?)
+# It's a square!
+#
+# Since we'll count every actual square four times... divide by four
+
+# PYTHON IMPLEMENTATION ----------------------------------------------------------------------
+import sys
+
+
+def part_b_maybe():
+    # Parse all '#' coordinates into a set for O(1) lookups
+    lines = sys.stdin.read().splitlines()
+    trees = {
+        (x, y) for y, line in enumerate(lines) for x, ch in enumerate(line) if ch == "#"
+    }
+
+    tree_list = list(trees)
+    count = 0
+
+    # Treat every pair of trees (x1, y1) and (x2, y2) as one directed side of a square
+    for i, (x1, y1) in enumerate(tree_list):
+        for j, (x2, y2) in enumerate(tree_list):
+            if i == j:
+                continue
+
+            dx = x2 - x1
+            dy = y2 - y1
+
+            # Rotate the side vector 90 degrees to find the other two corners
+            p3 = (x2 - dy, y2 + dx)
+            if p3 in trees:
+                p4 = (x1 - dy, y1 + dx)
+                if p4 in trees:
+                    count += 1
+
+    # Each square has 4 directed edges, so divide by 4 to avoid duplicates
+    print(count // 4)
