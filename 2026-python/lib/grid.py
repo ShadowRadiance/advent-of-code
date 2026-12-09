@@ -1,6 +1,6 @@
 from collections.abc import Iterator, Sequence
 
-from lib.vec_2d import Vec2DInt
+from lib.vec_2d import ALL_DIRS, CARDINAL_DIRS, Vec2DInt
 
 
 class Grid[T]:
@@ -32,29 +32,37 @@ class Grid[T]:
             return False
         return self.in_bounds(key)
 
+    def get(self, key: Vec2DInt, default: T | None = None) -> T | None:
+        return self.cells[key.y][key.x] if self.in_bounds(key) else default
+
+    def items(self) -> Iterator[tuple[Vec2DInt, T | None]]:
+        for y, row in enumerate(self.cells):
+            for x, cell in enumerate(row):
+                yield Vec2DInt(x, y), cell
+
+    def find(self, target: T | None) -> Vec2DInt | None:
+        for y, row in enumerate(self.cells):
+            for x, cell in enumerate(row):
+                if cell == target:
+                    return Vec2DInt(x, y)
+        return None
+
+    def find_all(self, target: T | None) -> set[Vec2DInt]:
+        return {
+            Vec2DInt(x, y)
+            for y, row in enumerate(self.cells)
+            for x, cell in enumerate(row)
+            if cell == target
+        }
+
     def neighbors(
         self, key: Vec2DInt, *, include_diagonals: bool = False
     ) -> Iterator[Vec2DInt]:
         self._validate_coords(key)
 
-        offsets = [
-            (0, -1),  # North
-            (1, 0),  # East
-            (0, 1),  # South
-            (-1, 0),  # West
-        ]
-        if include_diagonals:
-            offsets.extend(
-                [
-                    (1, -1),  # North-East
-                    (1, 1),  # South-East
-                    (-1, 1),  # South-West
-                    (-1, -1),  # North-West
-                ]
-            )
-
-        for dx, dy in offsets:
-            neighbor = Vec2DInt(key.x + dx, key.y + dy)
+        dirs = ALL_DIRS if include_diagonals else CARDINAL_DIRS
+        for direction in dirs:
+            neighbor = key + direction
             if self.in_bounds(neighbor):
                 yield neighbor
 
