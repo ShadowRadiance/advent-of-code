@@ -1,3 +1,4 @@
+import time
 from typing import NamedTuple
 
 from lib.grid import Grid
@@ -162,6 +163,24 @@ def count_rotated_squares_at(grid: Grid[str], loc: V) -> int:
 
 
 def part_b(data: str):
+    elapsed_ms: list[float] = []
+    start = time.perf_counter()
+    part_b_i = part_b_rotating_squares(data)
+    elapsed_ms.append((time.perf_counter() - start) * 1000)
+
+    start = time.perf_counter()
+    part_b_ii = part_b_rotating_sides(data)
+    elapsed_ms.append((time.perf_counter() - start) * 1000)
+
+    print(f"------ Squares: {elapsed_ms[0]:.2f} ms // Sides: {elapsed_ms[1]:.2f}")
+
+    if part_b_i != part_b_ii:
+        raise RuntimeError(f"Versions disagree ({part_b_i},{part_b_ii})")
+
+    return part_b_i
+
+
+def part_b_rotating_squares(data: str) -> int:
     grid = Grid.from_string(data)
     print_grid(grid)
 
@@ -192,36 +211,34 @@ def part_b(data: str):
 # It's a square!
 #
 # Since we'll count every actual square four times... divide by four
-
-# PYTHON IMPLEMENTATION ----------------------------------------------------------------------
-import sys
-
-
-def part_b_maybe():
+def part_b_rotating_sides(data: str) -> int:
     # Parse all '#' coordinates into a set for O(1) lookups
-    lines = sys.stdin.read().splitlines()
-    trees = {
-        (x, y) for y, line in enumerate(lines) for x, ch in enumerate(line) if ch == "#"
+    lines = data.splitlines()
+    tree_set = {
+        Vec2DInt(x, y)
+        for y, line in enumerate(lines)
+        for x, ch in enumerate(line)
+        if ch == "#"
     }
 
-    tree_list = list(trees)
     count = 0
 
-    # Treat every pair of trees (x1, y1) and (x2, y2) as one directed side of a square
-    for i, (x1, y1) in enumerate(tree_list):
-        for j, (x2, y2) in enumerate(tree_list):
-            if i == j:
+    # Treat every pair of tree_set points (vec2d) as one directed side of a square
+    for p1 in tree_set:
+        for p2 in tree_set:
+            if p1 is p2:
                 continue
 
-            dx = x2 - x1
-            dy = y2 - y1
-
+            first_side_vector = p2 - p1
             # Rotate the side vector 90 degrees to find the other two corners
-            p3 = (x2 - dy, y2 + dx)
-            if p3 in trees:
-                p4 = (x1 - dy, y1 + dx)
-                if p4 in trees:
+            second_side_vector = first_side_vector.rotate90cw()
+
+            # is there a tree?
+            p3 = p2 + second_side_vector
+            if p3 in tree_set:
+                p4 = p1 + second_side_vector
+                if p4 in tree_set:
                     count += 1
 
     # Each square has 4 directed edges, so divide by 4 to avoid duplicates
-    print(count // 4)
+    return count // 4
