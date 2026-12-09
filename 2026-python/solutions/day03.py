@@ -2,14 +2,9 @@ import time
 from typing import NamedTuple
 
 from lib.grid import Grid
-from lib.test_debug import debug  # type: ignore
-from lib.vec_2d import DOWN_LEFT, LEFT, UP_LEFT, Vec2DInt
+from lib.vec_2d import DOWN, DOWN_LEFT, LEFT, RIGHT, UP_LEFT, Vec2DInt
 
 V = Vec2DInt
-
-ROT_TR = DOWN_LEFT  # V(-1, 1)  ↙
-ROT_BR = LEFT * 2  # V(-2, 0)  ←←
-ROT_BL = UP_LEFT  # V(-1, -1) ↖
 
 
 class Rect(NamedTuple):
@@ -17,6 +12,10 @@ class Rect(NamedTuple):
     tr: V
     bl: V
     br: V
+
+    ROT_TR = DOWN_LEFT  # V(-1, 1)  ↙
+    ROT_BR = LEFT * 2  # V(-2, 0)  ←←
+    ROT_BL = UP_LEFT  # V(-1, -1) ↖
 
     def manhattan_rotate_cw(self, times: int = 1) -> Rect:
         """. . . . . . .     . . . . . . .     . . . . . . .     . . . . . . .     . . . . . . ."""
@@ -27,71 +26,51 @@ class Rect(NamedTuple):
         """. . . . . . .     . . . . . . .     . . . . . . .     . . . . . . .     . . . . . . ."""
         return Rect(
             tl=self.tl,
-            tr=self.tr + ROT_TR * times,
-            br=self.br + ROT_BR * times,
-            bl=self.bl + ROT_BL * times,
+            tr=self.tr + Rect.ROT_TR * times,
+            br=self.br + Rect.ROT_BR * times,
+            bl=self.bl + Rect.ROT_BL * times,
         )
-
-
-def print_grid(grid: Grid[str]):
-    debug("-" * (grid.width * 2 - 1))
-    debug(str(grid))
-    debug("-" * (grid.width * 2 - 1))
 
 
 def is_tree(grid: Grid[str], loc: V) -> bool:
     return grid.get(loc) == "#"
 
 
-def is_square(grid: Grid[str], loc: V, dist: int):
-    top = loc.y
-    bot = loc.y + dist
-    lft = loc.x
-    rgt = loc.x + dist
-    debug(f"--t,l,b,r = {top},{lft},{bot},{rgt}")
-    if not is_tree(grid, V(x=lft, y=bot)):
-        return False
-    if not is_tree(grid, V(x=rgt, y=top)):
-        return False
-    return is_tree(grid, V(x=rgt, y=bot))
+def is_square(grid: Grid[str], loc: V, dist: int) -> bool:
+    return (
+        is_tree(grid, loc + DOWN * dist)
+        and is_tree(grid, loc + RIGHT * dist)
+        and is_tree(grid, loc + (RIGHT + DOWN) * dist)
+    )
 
 
 def count_squares_at(grid: Grid[str], loc: V):
-    debug(f"--------------------counting squares at {loc}--------------------")
-    if not is_tree(grid, loc):
-        debug(">> ROOT IS NOT A TREE! <<")
-        return 0
-
     max_vert = grid.height - loc.y - 1
     max_horz = grid.width - loc.x - 1
     max_square = min(max_vert, max_horz)
-    debug(f"--max_vert={max_vert}")
-    debug(f"--max_horz={max_horz}")
-    debug(f"--max_square={max_square}")
-    count = 0
-    for dist in range(1, max_square + 1):
-        debug(f"-checking for squares at dist={dist}")
-        if is_square(grid, loc, dist):
-            debug(f"-- FOUND SQUARE AT {loc}+{dist}")
-            count += 1
-    return count
+
+    return sum(  # add up the values yielded by the generator:
+        # for each dist from 1 to max_square
+        # if there is a square at this location with that size
+        # yield 1 (doesn't yield if not a square)
+        1
+        for dist in range(1, max_square + 1)
+        if is_square(grid, loc, dist)
+    )
 
 
 def part_a(data: str):
     grid = Grid.from_string(data)
-    print_grid(grid)
 
-    total_squares = 0
-
-    for y in range(grid.height):
-        for x in range(grid.width):
-            total_squares += count_squares_at(grid, V(x, y))
-
-    return total_squares
+    return sum(  # add the values yielded by the generator:
+        # it starts by getting only the trees (grid.find_all)
+        # then counts the rotated squares from each tree
+        count_squares_at(grid, loc)
+        for loc in grid.find_all("#")
+    )
 
 
 def count_rotated_squares_at(grid: Grid[str], loc: V) -> int:
-    # debug(f"--------------------counting ROTATED squares at {loc}--------------------")
     # br.y is always loc.y + dist, so dist cannot exceed remaining rows below loc
     max_dist = grid.height - loc.y - 1
     count = 0
@@ -113,9 +92,6 @@ def count_rotated_squares_at(grid: Grid[str], loc: V) -> int:
         ).manhattan_rotate_cw(min_rot)
 
         for _rotation in range(min_rot, max_rot + 1):
-            # debug(f"    ROTATION     = {rotation}")
-            # debug(f"    ROTATED RECT = {rect}")
-
             # Short-circuit check: check each corner one by one without building a list
             if (
                 is_tree(grid, rect.br)
@@ -150,7 +126,6 @@ def part_b(data: str):
 
 def part_b_rotating_squares(data: str) -> int:
     grid = Grid.from_string(data)
-    print_grid(grid)
 
     return sum(  # sum the values returned by the generator:
         # it starts by getting only the trees (grid.find_all)
