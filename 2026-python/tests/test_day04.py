@@ -1,7 +1,5 @@
 from textwrap import dedent
 
-import pytest
-
 from solutions.day04 import part_a, part_b
 
 EXAMPLE_INPUT = dedent(
@@ -44,6 +42,25 @@ def test_part_a():
     assert part_a(EXAMPLE_INPUT) == 16
 
 
-@pytest.mark.skip(reason="Part B not started yet")
+EXAMPLE_INPUT_B = dedent(
+    """\
+    rro??
+    ?g
+    ?g???
+    ??r?????
+    ??g?
+    ??
+    yy?v?o
+    ???v
+    b?g??
+    ?y??v?or
+    ????r?o
+    ??
+    ?????
+    ?r??v?r
+    """.strip()
+)
+
+
 def test_part_b():
-    assert part_b("") == None
+    assert part_b(EXAMPLE_INPUT_B) == 16

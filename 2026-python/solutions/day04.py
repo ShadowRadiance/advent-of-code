@@ -15,6 +15,17 @@ class Solver:
                 break
         return total_instructions
 
+    def part_b(self) -> int:
+        total_instructions = 0
+        barcode = "".join(self.barcodes)
+        for count in range(1, len(barcode) + 1):
+            self.instructions = barcode[:count]
+            if not self._check_instructions(barcode, self.instructions):
+                continue
+            total_instructions += count
+            break
+        return total_instructions
+
     def _check_instructions(self, barcode: str, letter_group: str) -> bool:
         # Convert to a list because Python strings are immutable
         letter_group_chars = list(letter_group)
@@ -43,4 +54,5 @@ def part_a(data: str):
 
 
 def part_b(data: str):
-    raise NotImplementedError("Part B not implemented yet")
+    solver = Solver(data)
+    return solver.part_b()
