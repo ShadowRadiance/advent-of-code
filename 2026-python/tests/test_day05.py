@@ -10,4 +10,4 @@ def test_part_a():
 
 
 def test_part_b():
-    assert day_runner.part_b() == None
+    assert day_runner.part_b() == 35332647

@@ -18,17 +18,13 @@ class Day05:
                     self.timer = 0
                     self._press_btns(combo)
                     self.timers_possible.add(self.timer)
-                    # start at 0 and activate each button to get the total
-                    # add combo to times possible if total not already there
-        total = 0
-        print(f"Set is now #{self.timers_possible}")
 
-        for timer in self.timers_possible:
-            total += timer
-        return total
+        return sum(timer for timer in self.timers_possible)
 
-    def part_b(self) -> None:
-        return None
+    def part_b(self) -> int:
+        # return the sum of all the numbers makeable
+        # no number can be more than 4 digits (>9999)
+        return 0
 
     def _press_btns(self, combo: list[str]):
         for btn_str in combo:
