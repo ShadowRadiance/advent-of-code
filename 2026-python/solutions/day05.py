@@ -1,30 +1,40 @@
+from collections import deque
 import re
 
 
 class Day05:
     def __init__(self, data: str) -> None:
-        self.btns_avail = data.split(" ")
+        self.btns_avail = data.strip().split(" ")
         self.btns_avail.append("none")
         self.timer = 0
-        self.timers_possible = set()
 
     def part_a(self) -> int:
         # finding every number make-able with three or fewer button presses
-        combo = []
+        timers_possible = set()
         for btn_1 in self.btns_avail:
             for btn_2 in self.btns_avail:
                 for btn_3 in self.btns_avail:
-                    combo = [btn_1, btn_2, btn_3]
                     self.timer = 0
-                    self._press_btns(combo)
-                    self.timers_possible.add(self.timer)
+                    self._press_btns([btn_1, btn_2, btn_3])
+                    timers_possible.add(self.timer)
 
-        return sum(timer for timer in self.timers_possible)
+        return sum(timers_possible)
 
     def part_b(self) -> int:
+        timers_possible = {0} 
         # return the sum of all the numbers makeable
         # no number can be more than 4 digits (>9999)
-        return 0
+        number_queue = deque([0])
+        while number_queue:
+            current_number = number_queue.popleft()
+            for btn_str in self.btns_avail:
+                self.timer = current_number
+                self._press_btns([btn_str])
+                if self.timer > 9999 or self.timer in timers_possible:
+                    continue
+                timers_possible.add(self.timer)
+                number_queue.append(self.timer)
+        return sum(timers_possible)
 
     def _press_btns(self, combo: list[str]):
         for btn_str in combo:
