@@ -27,7 +27,7 @@ TEST_TEMPLATE = '''import pytest
 from solutions.{day_str} import part_a, part_b
 
 EXAMPLE_INPUT = """\\
-""".strip("\n")
+""".strip("\\n")
 
 
 def test_part_a():
