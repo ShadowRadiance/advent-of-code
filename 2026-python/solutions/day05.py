@@ -21,7 +21,7 @@ class Day05:
         return sum(timers_possible)
 
     def part_b(self) -> int:
-        timers_possible = {0} 
+        timers_possible = {0}
         # return the sum of all the numbers makeable
         # no number can be more than 4 digits (>9999)
         number_queue = deque([0])
