@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Resolve the real path of this script (even if invoked via a symlink)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+
+# Run uv targeting the project root, passing all arguments through
+# exec uv run --project "$PROJECT_ROOT" pytest "$PROJECT_ROOT" "$@"
+
+has_target=0
+for arg in "$@"; do
+    case "$arg" in
+        -*) ;; # Ignore flags (e.g., -v, -k, -s)
+        *)
+            if [ -e "$arg" ]; then
+                has_target=1
+                break
+            fi
+            ;;
+    esac
+done
+
+if [ "$has_target" -eq 1 ]; then
+    exec uv run --project "$PROJECT_ROOT" pytest "$@"
+else
+    exec uv run --project "$PROJECT_ROOT" pytest "$PROJECT_ROOT" "$@"
+fi
+

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Resolve the real path of this script (even if invoked via a symlink)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PROJECT_ROOT="$(dirname "$SCRIPT_DIR")"
+
+# Run uv targeting the project root, passing all arguments through
+exec uv run --project "$PROJECT_ROOT" "$PROJECT_ROOT/scaffold.py" "$@"
+
