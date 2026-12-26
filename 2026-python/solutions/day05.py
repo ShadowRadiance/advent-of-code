@@ -1,8 +1,8 @@
-from collections import deque
 import re
+from collections import deque
 
 
-class Day05:
+class Solver:
     def __init__(self, data: str) -> None:
         self.btns_avail = data.strip().split(" ")
         self.btns_avail.append("none")
@@ -10,7 +10,7 @@ class Day05:
 
     def part_a(self) -> int:
         # finding every number make-able with three or fewer button presses
-        timers_possible = set()
+        timers_possible: set[int] = set()
         for btn_1 in self.btns_avail:
             for btn_2 in self.btns_avail:
                 for btn_3 in self.btns_avail:
@@ -80,11 +80,3 @@ class Day05:
 
     def _chg_btn(self, a_num: int, b_num: int):
         self.timer = int(str(self.timer).replace(str(a_num), str(b_num)))
-
-
-def part_a(data: str):
-    return Day05(data).part_a()
-
-
-def part_b(data: str):
-    return Day05(data).part_b()

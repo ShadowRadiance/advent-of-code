@@ -1,4 +1,4 @@
-from solutions.day01 import part_a, part_b
+from solutions.day01 import Solver
 
 EXAMPLE_INPUT = """\
 57
@@ -22,12 +22,12 @@ EXAMPLE_INPUT = """\
 43
 43
 76
-""".strip()
+""".strip("\n")
 
 
 def test_part_a():
-    assert part_a(EXAMPLE_INPUT) == 186276
+    assert Solver(EXAMPLE_INPUT).part_a() == 186276
 
 
 def test_part_b():
-    assert part_b(EXAMPLE_INPUT) == 193050
+    assert Solver(EXAMPLE_INPUT).part_b() == 193050

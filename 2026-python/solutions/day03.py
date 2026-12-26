@@ -1,4 +1,4 @@
-import time
+# import time
 from typing import NamedTuple
 
 from lib.grid import Grid
@@ -59,17 +59,6 @@ def count_squares_at(grid: Grid[str], loc: V):
     )
 
 
-def part_a(data: str):
-    grid = Grid.from_string(data)
-
-    return sum(  # add the values yielded by the generator:
-        # it starts by getting only the trees (grid.find_all)
-        # then counts the rotated squares from each tree
-        count_squares_at(grid, loc)
-        for loc in grid.find_all("#")
-    )
-
-
 def count_rotated_squares_at(grid: Grid[str], loc: V) -> int:
     # br.y is always loc.y + dist, so dist cannot exceed remaining rows below loc
     max_dist = grid.height - loc.y - 1
@@ -106,70 +95,82 @@ def count_rotated_squares_at(grid: Grid[str], loc: V) -> int:
     return count
 
 
-def part_b(data: str):
-    elapsed_ms: list[float] = []
-    start = time.perf_counter()
-    part_b_i = part_b_rotating_squares(data)
-    elapsed_ms.append((time.perf_counter() - start) * 1000)
+class Solver:
+    def __init__(self, data: str) -> None:
+        self.data = data
 
-    start = time.perf_counter()
-    part_b_ii = part_b_rotating_sides(data)
-    elapsed_ms.append((time.perf_counter() - start) * 1000)
+    def part_a(self):
+        grid = Grid.from_string(self.data)
 
-    print(f"------ Squares: {elapsed_ms[0]:.2f} ms // Sides: {elapsed_ms[1]:.2f}")
+        return sum(  # add the values yielded by the generator:
+            # it starts by getting only the trees (grid.find_all)
+            # then counts the rotated squares from each tree
+            count_squares_at(grid, loc)
+            for loc in grid.find_all("#")
+        )
 
-    if part_b_i != part_b_ii:
-        raise RuntimeError(f"Versions disagree ({part_b_i},{part_b_ii})")
+    def part_b(self):
+        # elapsed_ms: list[float] = []
+        # start = time.perf_counter()
+        # part_b_i = self._part_b_rotating_squares()
+        # elapsed_ms.append((time.perf_counter() - start) * 1000)
 
-    return part_b_i
+        # start = time.perf_counter()
+        # part_b_ii = self._part_b_rotating_sides()
+        # elapsed_ms.append((time.perf_counter() - start) * 1000)
 
+        # print(f"------ Squares: {elapsed_ms[0]:.2f} ms // Sides: {elapsed_ms[1]:.2f}")
 
-def part_b_rotating_squares(data: str) -> int:
-    grid = Grid.from_string(data)
+        # if part_b_i != part_b_ii:
+        #     raise RuntimeError(f"Versions disagree ({part_b_i},{part_b_ii})")
 
-    return sum(  # sum the values returned by the generator:
-        # it starts by getting only the trees (grid.find_all)
-        # then counts the rotated squares from each tree
-        count_rotated_squares_at(grid, loc)
-        for loc in grid.find_all("#")
-    )
+        return self._part_b_rotating_sides()
 
+    def _part_b_rotating_squares(self) -> int:
+        grid = Grid.from_string(self.data)
 
-# MAYBE FASTER?
-# Find all the trees, remember the xy coords
-# Make list of all pairs A->B
-# Treat as directed side of square (ABCD clockwise)
-#
-#   A·B                    or    A···
-#                                   B
-#   C D
-#                               D
-#                                  C
-#
-# A->B is the vector (0,2)      A->B is the vector (3,1)
-#
-# Rotate the vector clockwise 90° to get B->C (is C a tree?)
-# Rotate the vector clockwise 90° again to get C->D (is D a tree?)
-# It's a square!
-#
-# Since we'll count every actual square four times... divide by four
-def part_b_rotating_sides(data: str) -> int:
-    # Parse all '#' coordinates into a set for O(1) lookups
-    tree_set = Grid.from_string(data).find_all("#")
+        return sum(  # sum the values returned by the generator:
+            # it starts by getting only the trees (grid.find_all)
+            # then counts the rotated squares from each tree
+            count_rotated_squares_at(grid, loc)
+            for loc in grid.find_all("#")
+        )
 
-    count = 0
+    # MAYBE FASTER?
+    # Find all the trees, remember the xy coords
+    # Make list of all pairs A->B
+    # Treat as directed side of square (ABCD clockwise)
+    #
+    #   A·B                    or    A···
+    #                                   B
+    #   C D
+    #                               D
+    #                                  C
+    #
+    # A->B is the vector (0,2)      A->B is the vector (3,1)
+    #
+    # Rotate the vector clockwise 90° to get B->C (is C a tree?)
+    # Rotate the vector clockwise 90° again to get C->D (is D a tree?)
+    # It's a square!
+    #
+    # Since we'll count every actual square four times... divide by four
+    def _part_b_rotating_sides(self) -> int:
+        # Parse all '#' coordinates into a set for O(1) lookups
+        tree_set = Grid.from_string(self.data).find_all("#")
 
-    # Treat every pair of tree_set points (vec2d) as one directed side of a square
-    for p1 in tree_set:
-        for p2 in tree_set:
-            if p1 is p2:
-                continue
+        count = 0
 
-            # P2-P1 is the original vector from P1->P2
-            # rotate to get the vector to build the other two corners
-            side = (p2 - p1).rotate90cw()
-            if (p2 + side) in tree_set and (p1 + side) in tree_set:
-                count += 1
+        # Treat every pair of tree_set points (vec2d) as one directed side of a square
+        for p1 in tree_set:
+            for p2 in tree_set:
+                if p1 is p2:
+                    continue
 
-    # Each square has 4 directed edges, so divide by 4 to avoid duplicates
-    return count // 4
+                # P2-P1 is the original vector from P1->P2
+                # rotate to get the vector to build the other two corners
+                side = (p2 - p1).rotate90cw()
+                if (p2 + side) in tree_set and (p1 + side) in tree_set:
+                    count += 1
+
+        # Each square has 4 directed edges, so divide by 4 to avoid duplicates
+        return count // 4

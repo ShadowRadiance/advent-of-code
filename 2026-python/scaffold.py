@@ -9,34 +9,33 @@ YEAR = 2026
 # AoC's automation guidelines ask for a User-Agent identifying your repo/contact
 USER_AGENT = "https://github.com/ShadowRadiance (megan)"
 
-SOLUTION_TEMPLATE = """def parse(data: str):
-    return data.splitlines()
+SOLUTION_TEMPLATE = """class Solver:
+    def __init__(self, data: str)  -> None:
+        self.data = data.splitlines()
+
+    def part_a(self) -> str:
+        raise NotImplementedError("Part A not implemented yet")
 
 
-def part_a(data: str):
-    parsed = parse(data)
-    raise NotImplementedError("Part A not implemented yet")
-
-
-def part_b(data: str):
-    parsed = parse(data)
-    raise NotImplementedError("Part B not implemented yet")
+    def part_b(self) -> str:
+        raise NotImplementedError("Part B not implemented yet")
 """
 
 TEST_TEMPLATE = '''import pytest
-from solutions.{day_str} import part_a, part_b
+
+from solutions.{day_str} import Solver
 
 EXAMPLE_INPUT = """\\
 """.strip("\\n")
 
 
 def test_part_a():
-    assert part_a(EXAMPLE_INPUT) == None
+    assert Solver(EXAMPLE_INPUT).part_a() == "None"
 
 
 @pytest.mark.skip(reason="Part B not started yet")
 def test_part_b():
-    assert part_b(EXAMPLE_INPUT) == None
+    assert Solver(EXAMPLE_INPUT).part_a() == "None"
 '''
 
 

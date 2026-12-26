@@ -1,6 +1,6 @@
 from textwrap import dedent
 
-from solutions.day04 import part_a, part_b
+from solutions.day04 import Solver
 
 EXAMPLE_INPUT = dedent(
     """\
@@ -11,35 +11,35 @@ EXAMPLE_INPUT = dedent(
     ??b?????
     ???
     """
-).strip()
+).strip("\n")
 
 
 def test_part_a_1():
-    assert part_a("rgbrgbrgbr") == 3
+    assert Solver("rgbrgbrgbr").part_a() == 3
 
 
 def test_part_a_2():
-    assert part_a("?rv") == 2
+    assert Solver("?rv").part_a() == 2
 
 
 def test_part_a_3():
-    assert part_a("o??v???y") == 5
+    assert Solver("o??v???y").part_a() == 5
 
 
 def test_part_a_4():
-    assert part_a("??bg?v??") == 4
+    assert Solver("??bg?v??").part_a() == 4
 
 
 def test_part_a_5():
-    assert part_a("??b?????") == 1
+    assert Solver("??b?????").part_a() == 1
 
 
 def test_part_a_6():
-    assert part_a("???") == 1
+    assert Solver("???").part_a() == 1
 
 
 def test_part_a():
-    assert part_a(EXAMPLE_INPUT) == 16
+    assert Solver(EXAMPLE_INPUT).part_a() == 16
 
 
 EXAMPLE_INPUT_B = dedent(
@@ -63,4 +63,4 @@ EXAMPLE_INPUT_B = dedent(
 
 
 def test_part_b():
-    assert part_b(EXAMPLE_INPUT_B) == 16
+    assert Solver(EXAMPLE_INPUT_B).part_b() == 16

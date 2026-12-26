@@ -1,12 +1,9 @@
-def parse(data: str):
-    return data.splitlines()
+class Solver:
+    def __init__(self, data: str) -> None:
+        self.data = data.splitlines()
 
+    def part_a(self) -> str:
+        raise NotImplementedError("Part A not implemented yet")
 
-def part_a(data: str):
-    parsed = parse(data)
-    raise NotImplementedError("Part A not implemented yet")
-
-
-def part_b(data: str):
-    parsed = parse(data)
-    raise NotImplementedError("Part B not implemented yet")
+    def part_b(self) -> str:
+        raise NotImplementedError("Part B not implemented yet")

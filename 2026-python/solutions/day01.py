@@ -1,59 +1,21 @@
 from collections import Counter
-from functools import reduce
 from math import prod
-from operator import itemgetter  # for tuple extraction
 
 
-def parse(data: str):
-    return data.splitlines()
+class Solver:
+    def __init__(self, data: str):
+        self.counter = Counter(data.splitlines())
 
+    def part_a(self):
+        top_3 = self.counter.most_common(3)
+        return self._total(top_3)
 
-def counter(data: str):
-    parsed = parse(data)
-    return Counter(parsed)
+    def part_b(self):
+        bottom_3 = self._least_common(3)
+        return self._total(bottom_3)
 
+    def _least_common(self, n: int):
+        return self.counter.most_common()[-n:]
 
-def total_v1(top_3):
-    top_3_keys = (x[0] for x in top_3)
-    top_3_ints = map(int, top_3_keys)
-    return reduce(lambda a, b: a * b, top_3_ints)
-
-
-def total_v2(top_3):
-    # Idiomatic by line of v1
-    top_3_keys = (key for key, _ in top_3)
-    top_3_ints = (int(x) for x in top_3_keys)
-    return prod(top_3_ints)
-
-
-def total(top_3):
-    return prod(int(key) for key, _ in top_3)
-
-
-def part_a(data: str):
-    counts = counter(data)
-    top_3 = counts.most_common(3)
-    return total(top_3)
-
-
-def least_common_v1(n: int, counts: Counter):
-    items = counts.items()
-    sorted_items = sorted(items, key=lambda x: x[1])
-    return sorted_items[0:n]
-
-
-def least_common_v2(n: int, counts: Counter):
-    # Idiomatic by line of v1
-    items = counts.items()
-    sorted_items = sorted(items, key=itemgetter(1))
-    return sorted_items[:n]
-
-
-def least_common(n: int, counts: Counter):
-    return counts.most_common()[-n:]
-
-
-def part_b(data: str):
-    counts = counter(data)
-    bottom_3 = least_common(3, counts)
-    return total(bottom_3)
+    def _total(self, top_3: list[tuple[str, int]]):
+        return prod(int(key) for key, _ in top_3)

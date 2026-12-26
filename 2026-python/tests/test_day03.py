@@ -2,7 +2,7 @@ from textwrap import dedent
 
 import pytest
 
-from solutions.day03 import part_a, part_b
+from solutions.day03 import Solver
 
 EXAMPLES_A = (
     (
@@ -111,8 +111,8 @@ EXAMPLES_A = (
 
 @pytest.mark.parametrize("test_input,expected", EXAMPLES_A)
 def test_part_a(test_input: str, expected: int):
-    test_input = dedent(test_input).strip()
-    assert part_a(test_input) == expected
+    test_input = dedent(test_input).strip("\n")
+    assert Solver(test_input).part_a() == expected
 
 
 EXAMPLES_B = (
@@ -210,4 +210,4 @@ EXAMPLES_B = (
 @pytest.mark.parametrize("test_input,expected", EXAMPLES_B)
 def test_part_b(test_input: str, expected: int):
     test_input = dedent(test_input).strip()
-    assert part_b(test_input) == expected
+    assert Solver(test_input).part_b() == expected

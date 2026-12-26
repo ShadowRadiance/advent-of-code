@@ -36,35 +36,47 @@ def parse_args():
 
 def run_day(day: int, parts: list[str], explicit: bool = False) -> None:
     day_str = f"day{day:02d}"
-    sol_path = Path("solutions") / f"{day_str}.py"
-    input_path = Path("inputs") / f"{day_str}.txt"
+    solver_class_name = "Solver"
 
+    sol_path = Path("solutions") / f"{day_str}.py"
     if not sol_path.exists():
         if explicit:
             print(f"[{day_str}] Solution module not found: {sol_path}")
         return
 
+    input_path = Path("inputs") / f"{day_str}.txt"
     if not input_path.exists():
         print(f"[{day_str}] Missing input file: {input_path}")
         return
 
     module = importlib.import_module(f"solutions.{day_str}")
+    solver_class = getattr(module, solver_class_name, None)
+    if solver_class is None:
+        print(f"[{day_str}] Class {solver_class_name} not found in {sol_path}")
+        return
+
     data = input_path.read_text().rstrip("\n")
 
+    start_init = time.perf_counter()
+    solver = solver_class(data)
+    init_ms = (time.perf_counter() - start_init) * 1000
+
     for part in parts:
-        func = getattr(module, f"part_{part}", None)
-        if func is None:
+        method = getattr(solver, f"part_{part}", None)
+        if method is None:
             continue
 
         start = time.perf_counter()
         try:
-            result = func(data)
+            result = method()
         except NotImplementedError:
             print(f"[{day_str} {part.upper()}] (not implemented)")
             continue
 
         elapsed_ms = (time.perf_counter() - start) * 1000
-        print(f"[{day_str} {part.upper()}] {result}  ({elapsed_ms:.2f} ms)")
+        print(
+            f"[{day_str} {part.upper()}] {result}  ({elapsed_ms:.2f} ms | init: {init_ms:.2f} ms)"
+        )
 
 
 def main() -> int:

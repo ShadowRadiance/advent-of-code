@@ -1,14 +1,6 @@
 from collections import Counter
-
-
-def parse(data: str):
-    return list(data)
-
-
-def consecutive_pairs(items):
-    for i in range(len(items) - 1):
-        yield items[i], items[i + 1]
-
+from collections.abc import Generator
+from typing import Any
 
 DISTANCES = {
     "r": {"r": 6, "o": 1, "y": 2, "g": 3, "b": 4, "v": 5},
@@ -20,43 +12,42 @@ DISTANCES = {
 }
 
 
-def distance(current, instruction):
+def distance(current: str, instruction: str):
     return DISTANCES[current][instruction]
 
 
-def part_a(data: str):
-    instructions = parse(data)
-    listing = ["r"] + instructions
-
-    total_distance = 0
-    for a, b in consecutive_pairs(listing):
-        total_distance += distance(a, b)
-
-    return total_distance
+def consecutive_pairs(items: list[str]) -> Generator[tuple[str, str], Any]:
+    for i in range(len(items) - 1):
+        yield items[i], items[i + 1]
 
 
-def reorder(instructions) -> list:
-    # instructions needs to list all of the same letter together to get the longest lengths
-    # R must be first, then each one that is furthest from the last when changing letter
-    # R>V>B>G>Y>O
-    counter = Counter(instructions)
-    return list(
-        "r" * counter["r"]
-        + "v" * counter["v"]
-        + "b" * counter["b"]
-        + "g" * counter["g"]
-        + "y" * counter["y"]
-        + "o" * counter["o"]
-    )
+class Solver:
+    def __init__(self, data: str) -> None:
+        self.instructions = list(data)
 
+    def part_a(self):
+        listing = ["r"] + self.instructions
 
-def part_b(data: str):
-    instructions = parse(data)
-    instructions = reorder(instructions)
-    listing = ["r"] + instructions
+        total_distance = 0
+        for a, b in consecutive_pairs(listing):
+            total_distance += distance(a, b)
 
-    total_distance = 0
-    for a, b in consecutive_pairs(listing):
-        total_distance += distance(a, b)
+        return total_distance
 
-    return total_distance
+    def part_b(self):
+        self.instructions = self._reorder()
+        return self.part_a()
+
+    def _reorder(self) -> list[str]:
+        # instructions needs to list all of the same letter together to get the longest lengths
+        # R must be first, then each one that is furthest from the last when changing letter
+        # R>V>B>G>Y>O
+        counter = Counter(self.instructions)
+        return list(
+            "r" * counter["r"]
+            + "v" * counter["v"]
+            + "b" * counter["b"]
+            + "g" * counter["g"]
+            + "y" * counter["y"]
+            + "o" * counter["o"]
+        )

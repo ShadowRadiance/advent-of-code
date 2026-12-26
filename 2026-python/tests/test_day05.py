@@ -1,8 +1,8 @@
-from solutions.day05 import Day05
+from solutions.day05 import Solver
 
 EXAMPLE_INPUT = "[9] [*9] [/2] [1->9] [oct] [bksp]"
 
-day_runner = Day05(EXAMPLE_INPUT)
+day_runner = Solver(EXAMPLE_INPUT)
 
 
 def test_part_a():

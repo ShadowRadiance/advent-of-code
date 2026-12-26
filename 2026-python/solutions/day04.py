@@ -46,13 +46,3 @@ class Solver:
                 # replace the relative "?" in letter group
                 letter_group_chars[index % letter_group_len] = bar_char
         return True
-
-
-def part_a(data: str):
-    solver = Solver(data)
-    return solver.part_a()
-
-
-def part_b(data: str):
-    solver = Solver(data)
-    return solver.part_b()
